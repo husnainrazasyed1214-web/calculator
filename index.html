@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Husnain Calculator</title>
+ 
+  <style>
+ 
+    body {
+
+      background: #eacccc;
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      height: 700px;
+
+      font-family: Arial;
+
+    }
+ 
+    .calcu {
+
+      background: white;
+
+      width: 280px;
+
+      padding: 20px;
+
+      border-radius: 15px;
+
+      box-shadow: 0 0 15px #ea9191;
+
+    }
+ 
+    
+
+    .heading{
+
+      display: block; 
+
+      width: 50%;
+
+      font-family: cursive;
+
+      font-size: 20px;
+
+      /* box-shadow:0 0 6px #ea9191; */
+
+      color: chocolate;
+
+      font-weight: 600;
+
+      margin-bottom: 10px; 
+
+      text-shadow: 1px 2px 4px #ea9191;
+
+    }
+ 
+    #display {
+
+      width: 100%;
+
+      height: 50px;
+
+      font-size: 24px;
+
+      text-align: right;
+
+      padding: 10px;
+
+      margin-bottom: 15px;
+
+      border: 1px solid #ddd;
+
+      border-radius: 10px;
+
+      box-sizing: border-box;
+
+    }
+ 
+    .buttons {
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      gap: 8px;
+
+    }
+ 
+    button {
+
+      width: calc(25% - 6px);
+
+      height: 60px;
+
+      font-size: 18px;
+
+      border: none;
+
+      border-radius: 10px;
+
+      background: rgb(233, 233, 233);
+
+      cursor: pointer;
+
+    }
+ 
+    button:hover {
+
+      background: rgb(217, 217, 217);
+
+    }
+ 
+    .orange {
+
+      background: orange;
+
+      color: white;
+
+    }
+ 
+    .equal {
+
+      background: green;
+
+      color: white;
+
+    }
+ 
+    .special {
+
+      color: darkorange;
+
+    }
+ 
+  </style>
+</head>
+ 
+<body>
+ 
+  <div class="calcu">
+ 
+    <span class="heading">Husnain_Calculator</span>
+<input type="text" id="display" readonly>
+ 
+    <div class="buttons">
+ 
+      <button class="special" data-action="clear">C</button>
+<button class="special" data-action="delete">del</button>
+<button class="special" >%</button>
+<button class="orange">/</button>
+ 
+      <button>7</button>
+<button>8</button>
+<button>9</button>
+<button class="orange">*</button>
+ 
+      <button>4</button>
+<button>5</button>
+<button>6</button>
+<button class="orange">-</button>
+ 
+      <button>1</button>
+<button>2</button>
+<button>3</button>
+<button class="orange">+</button>
+ 
+      <button>0</button>
+<button>00</button>
+<button>.</button>
+<button class="equal" data-action="calculate">=</button>
+ 
+    </div>
+ 
+  </div>
+ 
+ 
+  <script>
+ 
+    // select the html elements
+ 
+    const display = document.getElementById("display");
+
+    const buttons = document.querySelector(".buttons");
+ 
+ 
+    // Event Listener
+ 
+    buttons.addEventListener("click", function(event) {
+ 
+      let button = event.target;  
+ 
+      if (button.tagName !== "BUTTON") return;
+ 
+      let action = button.dataset.action;
+
+      let value = button.textContent;
+ 
+      switch (action) {
+ 
+        case "clear":
+
+          display.value = "";
+
+          break;
+ 
+        case "delete":
+
+          display.value = display.value.slice(0, -1);
+
+          break;
+ 
+        case "calculate":
+
+          calculate();
+
+          break;
+ 
+        default:
+
+          display.value += value;
+ 
+      }
+ 
+    });
+ 
+ 
+    //  Calculate function
+ 
+    function calculate() {
+ 
+      try {
+ 
+        let expression = display.value;
+ 
+        // divide the expression into the numbers and operators
+ 
+        let parts = expression.match(/\d+(?:\.\d+)?|[+\-*/%]/g);
+ 
+ 
+        // expression validate
+ 
+        if (
+
+          !parts ||
+
+          parts.join("") !== expression ||
+
+          parts.length % 2 === 0
+
+        ) {
+
+          throw new Error("Invalid Expression");
+
+        }
+ 
+ 
+        //  Numbers and operators separation
+ 
+        let numbers = [];
+
+        let operators = [];
+ 
+        for (let i = 0; i < parts.length; i++) {
+ 
+          if (i % 2 === 0) {
+
+            numbers.push(Number(parts[i]));
+
+          } else {
+
+            operators.push(parts[i]);
+
+          }
+ 
+        }
+ 
+ 
+        // divison, multiplication and modulus solution by switch state
+ 
+        for (let i = 0; i < operators.length;) {
+ 
+          let result;
+ 
+          switch (operators[i]) {
+ 
+            case "/":
+ 
+              if (numbers[i + 1] === 0) {
+
+                throw new Error("Cannot divide by zero");
+
+              }
+ 
+              result = numbers[i] / numbers[i + 1];
+
+              break;
+ 
+            case "*":
+
+              result = numbers[i] * numbers[i + 1];
+
+              break;
+ 
+            case "%":
+ 
+              if (numbers[i + 1] === 0) {
+
+                throw new Error("Cannot divide by zero");
+
+              }
+ 
+              result = numbers[i] % numbers[i + 1];
+
+              break;
+ 
+          }
+ 
+          if (["/", "*", "%"].includes(operators[i])) {
+ 
+            numbers.splice(i, 2, result);
+
+            operators.splice(i, 1);
+ 
+          } else {
+ 
+            i++;
+ 
+          }
+ 
+        }
+ 
+ 
+        // addition point
+ 
+        for (let i = 0; i < operators.length;) {
+ 
+          if (operators[i] === "+") {
+ 
+            let result = numbers[i] + numbers[i + 1];
+ 
+            numbers.splice(i, 2, result);
+
+            operators.splice(i, 1);
+ 
+          } else {
+ 
+            i++;
+ 
+          }
+ 
+        }
+ 
+ 
+    //subtraction solve karna
+ 
+        let answer = numbers[0];
+ 
+        for (let i = 0; i < operators.length; i++) {
+ 
+          switch (operators[i]) {
+ 
+            case "-":
+
+              answer -= numbers[i + 1];
+
+              break;
+ 
+          }
+ 
+        }
+ 
+ 
+        // final answer display karna
+
+        display.value = Number(answer.toFixed(10));
+ 
+      }
+ 
+      catch (error) {
+ 
+        display.value = "Error";
+ 
+      }
+ 
+    }
+ 
+  </script>
+ 
+</body>
+</html>
+ 
